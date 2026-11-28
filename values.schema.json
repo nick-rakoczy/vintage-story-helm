@@ -104,6 +104,15 @@
       "type": "object",
       "additionalProperties": { "type": ["string", "number", "boolean"] }
     },
+    "modConfigMerge": { "type": "boolean" },
+    "modConfigs": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_. -]+(/[A-Za-z0-9_. -]+)*\\.json$",
+        "not": { "pattern": "(^|/)\\.\\.(/|$)" }
+      },
+      "additionalProperties": { "type": ["object", "array"] }
+    },
     "mods": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "terminationGracePeriodSeconds": { "type": "integer", "minimum": 1 },
     "extraEnv": { "type": "object" },
