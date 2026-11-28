@@ -67,6 +67,20 @@ worldConfiguration: {}
 # - 72291/vsvanillaplus_0.1.5.zip
 mods: []
 
+# JSON configuration files relative to the data volume's ModConfig directory.
+# Each value merges into the existing file before startup; changes restart the pod.
+# Existing changed files are saved as <filename>.backup. Removed entries remain
+# on the data volume, but are no longer managed by this chart.
+# modConfigs:
+#   examplemod.json:
+#     enabled: true
+#     multiplier: 2
+modConfigs: {}
+
+# Recursively preserve unspecified object keys, including mod-generated defaults.
+# Arrays and scalar values are replaced. Set false to replace entire files.
+modConfigMerge: true
+
 # RCON is off by default. Raw RCON stays bound to loopback and never gets a
 # Kubernetes Service because its protocol is unencrypted. The included web UI
 # is the supported remote access path.
