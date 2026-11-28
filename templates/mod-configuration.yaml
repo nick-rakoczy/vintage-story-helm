@@ -1,0 +1,12 @@
+{{- if .Values.modConfigs }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "vintage-story.fullname" . }}-mod-configuration
+  labels:
+    {{- include "vintage-story.labels" . | nindent 4 }}
+data:
+  mod-configs.json: {{ toJson .Values.modConfigs | quote }}
+  configure-mods.py: |
+    {{- .Files.Get "files/configure-mods.py" | nindent 4 }}
+{{- end }}

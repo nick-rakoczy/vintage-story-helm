@@ -20,6 +20,9 @@ spec:
         {{- end }}
       annotations:
         checksum/secret-values: {{ toJson .Values.secrets | sha256sum }}
+        {{- if .Values.modConfigs }}
+        checksum/mod-configuration: {{ include (print $.Template.BasePath "/mod-configuration.yaml") . | sha256sum }}
+        {{- end }}
         {{- if .Values.worldConfiguration }}
         checksum/world-configuration: {{ include (print $.Template.BasePath "/world-configuration.yaml") . | sha256sum }}
         {{- end }}
@@ -34,6 +37,28 @@ spec:
       {{- with .Values.image.pullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.modConfigs }}
+      initContainers:
+        - name: configure-mods
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - python3
+            - /etc/mod-configuration/configure-mods.py
+            - /etc/mod-configuration/mod-configs.json
+            - {{ .Values.persistence.mountPath | quote }}
+            - {{ .Values.modConfigMerge | toString | quote }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: mod-configuration
+              mountPath: /etc/mod-configuration
+              readOnly: true
+            - name: data
+              mountPath: {{ .Values.persistence.mountPath }}
       {{- end }}
       containers:
         - name: vintage-story
@@ -231,6 +256,11 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
+        {{- if .Values.modConfigs }}
+        - name: mod-configuration
+          configMap:
+            name: {{ include "vintage-story.fullname" . }}-mod-configuration
+        {{- end }}
         {{- if .Values.worldConfiguration }}
         - name: world-configuration
           configMap:
