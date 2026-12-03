@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 
 spec = importlib.util.spec_from_file_location(
@@ -13,6 +14,24 @@ spec.loader.exec_module(module)
 
 
 class ModConfigurationTest(unittest.TestCase):
+    def test_backup_does_not_require_metadata_permissions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "ModConfig"
+            config.mkdir()
+            target = config / "example.json"
+            target.write_text('{"rate": 1}')
+            backup = config / "example.json.backup"
+            backup.write_text("older backup")
+            settings = root / "settings.json"
+            settings.write_text('{"example.json": {"rate": 2}}')
+
+            with mock.patch("os.utime", side_effect=PermissionError("Operation not permitted")):
+                module.configure(settings, root)
+
+            self.assertEqual(json.loads(target.read_text()), {"rate": 2})
+            self.assertEqual(backup.read_text(), '{"rate": 1}')
+
     def test_create_merge_backup_and_preserve_unmanaged_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

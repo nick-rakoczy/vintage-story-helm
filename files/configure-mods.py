@@ -41,7 +41,9 @@ def configure(settings_path, data_path, merge_existing=True):
         if target.exists() and target.read_text() == content:
             continue
         if target.exists():
-            shutil.copy2(target, target.with_suffix(target.suffix + ".backup"))
+            # Back up contents only: the volume may allow writes while denying
+            # metadata changes on backups owned by the game server's UID.
+            shutil.copyfile(target, target.with_suffix(target.suffix + ".backup"))
         temporary = target.with_suffix(target.suffix + ".tmp")
         try:
             temporary.write_text(content)
